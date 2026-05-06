@@ -1,0 +1,139 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f0f1a;
+  color: #e0e0ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  text-align: center;
+  padding: 48px 40px;
+  background: #1a1a2e;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  width: 360px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  color: #9b8fff;
+  margin-bottom: 32px;
+  text-transform: uppercase;
+}
+
+.clock {
+  font-size: 4rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  margin-bottom: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.alarm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 0.85rem;
+  color: #8888aa;
+  letter-spacing: 0.08em;
+}
+
+input[type="time"] {
+  background: #0f0f1a;
+  border: 1px solid #333355;
+  border-radius: 10px;
+  color: #e0e0ff;
+  font-size: 1.8rem;
+  padding: 10px 16px;
+  text-align: center;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+input[type="time"]:focus {
+  border-color: #9b8fff;
+}
+
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  padding: 12px;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+#set-btn {
+  background: #9b8fff;
+  color: #0f0f1a;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+#set-btn:hover {
+  background: #b3a8ff;
+}
+
+.status {
+  font-size: 0.9rem;
+  color: #6666aa;
+  margin: 16px 0;
+  min-height: 1.2em;
+}
+
+.status.active {
+  color: #7dffa8;
+}
+
+.status.ringing {
+  color: #ffcc44;
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+.stop-btn {
+  background: #ff4466;
+  color: #fff;
+  font-weight: 600;
+  width: 100%;
+  font-size: 1.05rem;
+  padding: 14px;
+  letter-spacing: 0.05em;
+}
+
+.stop-btn:hover {
+  background: #ff6688;
+}
+
+.hidden {
+  display: none;
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.4; }
+}
