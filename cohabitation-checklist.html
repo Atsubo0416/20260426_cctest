@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>同棲準備チェックリスト</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0ff;
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+    color: #9b8fff;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #8888aa;
+    font-size: 0.85rem;
+    margin-bottom: 24px;
+  }
+
+  .progress-card {
+    background: #1a1a2e;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #b3a8ff;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    background: #0f0f1a;
+    border-radius: 8px;
+    height: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, #9b8fff, #7dffa8);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .section {
+    background: #1a1a2e;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-header h2 {
+    font-size: 1rem;
+    color: #ffffff;
+    letter-spacing: 0.03em;
+  }
+
+  .section-count {
+    font-size: 0.75rem;
+    color: #8888aa;
+    background: #0f0f1a;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .section-body {
+    padding: 0 20px 16px;
+  }
+
+  .section.collapsed .section-body {
+    display: none;
+  }
+
+  .chevron {
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 0.2s;
+    color: #6666aa;
+  }
+
+  .section.collapsed .chevron {
+    transform: rotate(-90deg);
+  }
+
+  .group {
+    margin-bottom: 14px;
+  }
+
+  .group:last-child {
+    margin-bottom: 0;
+  }
+
+  .group-title {
+    font-size: 0.8rem;
+    color: #6666aa;
+    letter-spacing: 0.05em;
+    margin: 12px 0 8px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #24243a;
+    font-size: 0.92rem;
+  }
+
+  .item:last-child {
+    border-bottom: none;
+  }
+
+  .item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #9b8fff;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .item label {
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .item.done label {
+    color: #6666aa;
+    text-decoration: line-through;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .badge.gift {
+    background: #2a2440;
+    color: #d8b4fe;
+  }
+
+  .badge.consider {
+    background: #2a2b40;
+    color: #ffcc44;
+  }
+
+  footer {
+    text-align: center;
+    color: #4a4a66;
+    font-size: 0.75rem;
+    margin-top: 24px;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 24px auto 0;
+    background: transparent;
+    border: 1px solid #333355;
+    color: #8888aa;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .reset-btn:hover {
+    border-color: #ff4466;
+    color: #ff6688;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🏠 同棲準備チェックリスト</h1>
+    <p class="subtitle">買い物・返却・検討事項をまとめて管理</p>
+
+    <div class="progress-card">
+      <div class="progress-label">
+        <span>やることの進捗</span>
+        <span id="progress-text">0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div id="sections"></div>
+
+    <button class="reset-btn" id="reset-btn">チェック状態をリセット</button>
+    <footer>入力内容はこの端末のブラウザに保存されます</footer>
+  </div>
+
+<script>
+// データ定義: type = 'done'(購入済) | 'gift'(実家から/対応不要) | 'return'(要返却) | 'todo'(要購入) | 'consider'(検討中)
+const DATA = [
+  {
+    key: 'bought',
+    title: '① 自分たちで買ったもの',
+    defaultOpen: false,
+    groups: [
+      { name: '🧹 掃除・衛生用品', type: 'done', items: [
+        '落ち落ちV フローリング取り','落ち落ちV クエン酸クリーナー','アルカリ電解水クリーナー',
+        '落ち落ちV アルカリ電解水','スクラブクロス 20cm','回転式ほこり取り（ネイビー）',
+        'ミニモップ','カビ汚れ防止マスキングテープ','マスキングテープ（抗菌剤）'
+      ]},
+      { name: '🍳 キッチン', type: 'done', items: [
+        'キッチンスポンジ ソフト','エルモア キッチンペーパー','食器洗い用メッシュクロス'
+      ]},
+      { name: '🚿 お風呂・水回り', type: 'done', items: ['シャワーホルダー（レバー式）'] },
+      { name: '📁 収納・事務用品', type: 'done', items: [
+        'ドキュメントスタンド','ファイルケース（ダブルジップ）','固いものを切るハサミ','チタンコート事務用はさみ'
+      ]},
+      { name: '🧻 トイレ・消耗品【イトーヨーカ堂】', type: 'done', items: [
+        'トイレットペーパー','ティッシュ','トイレの洗剤（プシュ）','台所洗剤（ドロッ）'
+      ]},
+    ]
+  },
+  {
+    key: 'gift',
+    title: '② 実家からもらったもの（返却不要）',
+    defaultOpen: false,
+    groups: [
+      { name: '🛁 お風呂・水回り', type: 'gift', items: [
+        'お風呂の防カビ剤','水回り撥水（濡れてない時）','鏡の曇り止め（濡れてない時）','お風呂の洗剤','洗濯機排水口カバー'
+      ]},
+      { name: '🚽 トイレ・換気', type: 'gift', items: ['換気フィルター（トイレ）','トイレスタンプ'] },
+      { name: '🍳 キッチン', type: 'gift', items: [
+        '換気扇フィルター（台所）','コンロの隙間ガード','ペーパータオル','サランラップ','食器ずれ防止（1枚だけ）'
+      ]},
+      { name: '🧹 掃除・洗濯', type: 'gift', items: [
+        '使い捨てマイクロファイバー布巾（5枚）','使い捨てゴム手袋 1箱（M・掃除用）','洗濯機の下の音防止・底上げ台'
+      ]},
+      { name: '🛏️ タオル・その他', type: 'gift', items: [
+        'タオル 9枚（新品・温泉に持っていく系）','延長コード（4口×1）','自分の分のハンガー（ニトリ）'
+      ]},
+    ]
+  },
+  {
+    key: 'return',
+    title: '③ 実家に返すもの',
+    defaultOpen: true,
+    groups: [
+      { name: '🪟 カーテン', type: 'return', items: ['カーテン ×2（新居に持っていくが実家所有物、返却予定）'] },
+    ]
+  },
+  {
+    key: 'todo',
+    title: '④ これから買うもの',
+    defaultOpen: true,
+    groups: [
+      { name: '🩷 Seria', type: 'todo', items: [
+        '透明テープ（真ん中折り目）','ゴム手袋','食器棚シート','流し下シート','吸水シート','ゴミ袋','カッター','カッターシート'
+      ]},
+      { name: '🏠 ニトリ', type: 'todo', items: ['靴箱シート'] },
+      { name: '🛒 イトーヨーカ堂', type: 'todo', items: ['トイレ洗剤 スクラビングバブル 超強力トイレクリーナー'] },
+      { name: '📦 Amazon', type: 'todo', items: ['スキマパテ','ドライバー・工具？ ※必要なものを確認'] },
+      { name: '🧴 無印', type: 'todo', items: ['化粧水','ニキビ関連','良品週間で購入予定'] },
+      { name: '💊 マツキヨ', type: 'todo', items: ['ピンセット'] },
+    ]
+  },
+  {
+    key: 'consider',
+    title: '⑤ 検討中',
+    defaultOpen: true,
+    groups: [
+      { name: '🤔 決めること', type: 'consider', items: ['排水溝キャッチャー','無印のネット'] },
+    ]
+  },
+];
+
+const STORAGE_KEY = 'cohabitation-checklist-state-v1';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let state = loadState();
+
+function badgeFor(type) {
+  if (type === 'gift') return '<span class="badge gift">対応不要</span>';
+  if (type === 'consider') return '<span class="badge consider">検討中</span>';
+  return '';
+}
+
+function render() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+
+  let totalActionable = 0;
+  let doneActionable = 0;
+
+  DATA.forEach(section => {
+    const sectionEl = document.createElement('div');
+    sectionEl.className = 'section' + (section.defaultOpen ? '' : ' collapsed');
+
+    let itemCountDone = 0, itemCountAll = 0;
+
+    const bodyHtml = section.groups.map(group => {
+      const itemsHtml = group.items.map((text, idx) => {
+        const id = `${section.key}__${group.name}__${idx}`.replace(/\s+/g, '_');
+        // default checked state: 'done' type items start pre-checked unless user unchecked
+        const defaultChecked = group.type === 'done';
+        const checked = (id in state) ? state[id] : defaultChecked;
+
+        itemCountAll++;
+        if (checked) itemCountDone++;
+
+        // count toward global actionable progress (exclude gift/done pre-completed reference items)
+        if (group.type === 'todo' || group.type === 'return' || group.type === 'consider') {
+          totalActionable++;
+          if (checked) doneActionable++;
+        }
+
+        return `
+          <div class="item ${checked ? 'done' : ''}" data-id="${id}">
+            <input type="checkbox" id="cb-${id}" ${checked ? 'checked' : ''} />
+            <label for="cb-${id}">${text}</label>
+            ${badgeFor(group.type)}
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="group">
+          <div class="group-title">${group.name}</div>
+          ${itemsHtml}
+        </div>`;
+    }).join('');
+
+    sectionEl.innerHTML = `
+      <div class="section-header">
+        <h2><span class="chevron">▾</span>${section.title}</h2>
+        <span class="section-count">${itemCountDone} / ${itemCountAll}</span>
+      </div>
+      <div class="section-body">${bodyHtml}</div>
+    `;
+
+    sectionEl.querySelector('.section-header').addEventListener('click', () => {
+      sectionEl.classList.toggle('collapsed');
+    });
+
+    container.appendChild(sectionEl);
+  });
+
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const itemEl = e.target.closest('.item');
+      const id = itemEl.dataset.id;
+      state[id] = e.target.checked;
+      saveState(state);
+      itemEl.classList.toggle('done', e.target.checked);
+      updateProgress();
+      updateSectionCounts();
+    });
+  });
+
+  updateProgress();
+
+  function updateProgress() {
+    const pct = totalActionable === 0 ? 0 : Math.round((doneActionable / totalActionable) * 100);
+    document.getElementById('progress-text').textContent = `${doneActionable} / ${totalActionable}`;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  function updateSectionCounts() {
+    // recompute by re-rendering counts cheaply
+    document.querySelectorAll('.section').forEach((sectionEl, i) => {
+      const section = DATA[i];
+      let done = 0, all = 0, actDone = 0, actAll = 0;
+      section.groups.forEach(group => {
+        group.items.forEach((text, idx) => {
+          const id = `${section.key}__${group.name}__${idx}`.replace(/\s+/g, '_');
+          const checked = (id in state) ? state[id] : (group.type === 'done');
+          all++;
+          if (checked) done++;
+          if (group.type === 'todo' || group.type === 'return' || group.type === 'consider') {
+            actAll++;
+            if (checked) actDone++;
+          }
+        });
+      });
+      sectionEl.querySelector('.section-count').textContent = `${done} / ${all}`;
+    });
+
+    let doneA = 0, allA = 0;
+    DATA.forEach(section => {
+      section.groups.forEach(group => {
+        group.items.forEach((text, idx) => {
+          const id = `${section.key}__${group.name}__${idx}`.replace(/\s+/g, '_');
+          const checked = (id in state) ? state[id] : (group.type === 'done');
+          if (group.type === 'todo' || group.type === 'return' || group.type === 'consider') {
+            allA++;
+            if (checked) doneA++;
+          }
+        });
+      });
+    });
+    document.getElementById('progress-text').textContent = `${doneA} / ${allA}`;
+    document.getElementById('progress-fill').style.width = (allA === 0 ? 0 : Math.round((doneA / allA) * 100)) + '%';
+  }
+}
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (confirm('すべてのチェック状態をリセットしますか？')) {
+    state = {};
+    saveState(state);
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
